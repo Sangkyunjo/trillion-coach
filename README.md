@@ -30,7 +30,7 @@ Git 이력, 현재 코드, 테스트를 함께 읽고 프로젝트를 이해하�
 
 ![재고 0권인 도서의 실행 추적. copies == 0 조건에서 reserve를 호출하는 줄이 강조되어 있다.](examples/library-checkout/walkthrough/data-flow.png)
 
-체험 페이지에서 변경 이력과 이해 점검도 열 수 있습니다. [대기 기능을 추가한 커밋](https://github.com/Sangkyunjo/trillion-coach/commit/d5433c6c1f0183856c0bb550bcb111a7ae13b283)
+체험 페이지에서는 변경 이력과 문제도 볼 수 있습니다. 샘플을 수정하면 테스트를 거쳐 체험 페이지가 갱신됩니다. [배포 기록](https://github.com/Sangkyunjo/trillion-coach/actions/workflows/demo-pages.yml) [대기 기능을 추가한 커밋](https://github.com/Sangkyunjo/trillion-coach/commit/d5433c6c1f0183856c0bb550bcb111a7ae13b283)
 
 ## 설치
 

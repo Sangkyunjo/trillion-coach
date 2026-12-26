@@ -1,0 +1,195 @@
+{
+  "title": "도서관 대출 예제",
+  "summary": "책이 1권 남았을 때와 0권일 때, 같은 요청이 어떻게 달라지는지 봅니다.",
+  "context": "재고와 대기열은 메모리에 있습니다. 테스트는 대출 요청과 결과 문구를 확인합니다.",
+  "system": [
+    {
+      "title": "요청 입력",
+      "unit": "demo.main()",
+      "source": "demo.py:main",
+      "icon": "file",
+      "detail": "회원 번호와 도서 번호를 받아 대출 함수에 넘깁니다.",
+      "branch": "회원·도서 번호"
+    },
+    {
+      "title": "대출 판단",
+      "unit": "checkout()",
+      "source": "checkout.py:checkout",
+      "icon": "filter",
+      "detail": "등록된 도서인지, 몇 권 남았는지 확인합니다.",
+      "branch": "미등록 · 대기 · 대출"
+    },
+    {
+      "title": "재고·대기열",
+      "unit": "Inventory",
+      "source": "inventory.py:Inventory",
+      "icon": "store",
+      "detail": "대출이면 재고를 줄이고, 대기면 도서별 순번을 기록합니다.",
+      "branch": "메모리 상태 변경"
+    },
+    {
+      "title": "결과 표시",
+      "unit": "demo.show()",
+      "source": "demo.py:show",
+      "icon": "code",
+      "detail": "대출 결과에 맞춰 터미널에 보여 줄 문장을 만듭니다.",
+      "branch": "대출 완료 · 대기 번호"
+    }
+  ],
+  "map": [
+    {
+      "title": "재고 조회",
+      "unit": "available()",
+      "source": "checkout.py:checkout",
+      "icon": "store",
+      "detail": "남은 수량은 도서 번호로 조회합니다.",
+      "branch": "미등록은 None"
+    },
+    {
+      "title": "대기 분기",
+      "unit": "copies == 0",
+      "source": "checkout.py:checkout",
+      "icon": "filter",
+      "detail": "책이 0권이면 대기열에 등록합니다.",
+      "branch": "0권이면 예약"
+    },
+    {
+      "title": "순번 계산",
+      "unit": "reserve()",
+      "source": "inventory.py:Inventory.reserve",
+      "icon": "store",
+      "detail": "처음 신청한 회원만 대기열 끝에 붙입니다. 리스트 위치에 1을 더한 값이 대기 번호입니다.",
+      "branch": "중복 신청은 기존 순번"
+    },
+    {
+      "title": "결과 만들기",
+      "unit": "Decision",
+      "source": "checkout.py:checkout",
+      "icon": "run",
+      "detail": "도서 번호와 대기 순번을 결과로 돌려줍니다.",
+      "branch": "상태 · 도서 · 순번"
+    },
+    {
+      "title": "터미널 출력",
+      "unit": "show()",
+      "source": "demo.py:show",
+      "icon": "file",
+      "detail": "대기 순번을 터미널에 표시합니다.",
+      "branch": "B-02 대기 1번"
+    }
+  ],
+  "history": [
+    {
+      "rev": "cc8d25098baa5a01ddfe82446183f63206766403",
+      "title": "재고에 따라 대출 결과를 반환",
+      "kind": "change",
+      "why": "첫 버전은 남은 수량이 0권인 도서에 unavailable을 반환합니다. 가능한 책은 재고에서 1권을 차감합니다.",
+      "source": "examples/library-checkout/checkout.py:19-26"
+    },
+    {
+      "rev": "d5433c6c1f0183856c0bb550bcb111a7ae13b283",
+      "title": "재고가 없으면 대기 번호를 제공",
+      "kind": "record",
+      "why": "커밋에는 책이 모두 대출된 경우에도 이용자가 다음 행동을 알 수 있도록 대기 순번을 제공한다고 명시되어 있습니다. 재시도해도 같은 회원의 순번을 유지합니다.",
+      "source": "examples/library-checkout/checkout.py:22-30"
+    }
+  ],
+  "tracks": [
+    {
+      "name": "분기와 반환",
+      "explain": "재고 1권인 B-01에 두 회원이 차례로 신청하면 어떤 상태가 각각 바뀔까요?",
+      "levels": [
+        {
+          "name": "미등록과 재고 0권",
+          "source": "checkout.py:checkout",
+          "lesson": "None은 도서 번호가 등록되어 있지 않다는 결과입니다. 숫자 0은 제목이 등록되어 있고 남은 수량이 없다는 뜻입니다.",
+          "read": [
+            "Python 딕셔너리의 get",
+            "https://docs.python.org/3/library/stdtypes.html#dict.get"
+          ],
+          "check": [
+            "등록된 책의 재고가 0이면 조회 결과는?",
+            "0",
+            "None",
+            "KeyError"
+          ],
+          "retry": [
+            "저장소에 없는 도서 번호의 조회 결과는?",
+            "None",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "name": "대기 분기",
+          "source": "checkout.py:checkout",
+          "lesson": "재고가 0이면 대기 등록 뒤 return으로 함수를 끝냅니다. 재고 차감 호출은 재고가 있는 경로에서 실행됩니다.",
+          "read": [
+            "Python return 문",
+            "https://docs.python.org/3/reference/simple_stmts.html#the-return-statement"
+          ],
+          "check": [
+            "재고 0권인 책에 대기 요청 한 건이 들어오면?",
+            "대기 순번을 만들고 재고는 0권을 유지한다",
+            "재고를 -1권으로 바꾼다",
+            "등록되지 않은 책으로 처리한다"
+          ],
+          "retry": [
+            "미등록 도서의 요청을 처리하면 어떤 저장 작업이 일어날까요?",
+            "재고와 대기열이 그대로다",
+            "재고에서 1권을 뺀다",
+            "대기열에 회원을 추가한다"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "대기열 순번",
+      "explain": "재고 0권인 책에 M-01, M-02, M-01 순으로 신청하면 대기열과 반환되는 순번은 무엇일까요?",
+      "levels": [
+        {
+          "name": "리스트의 위치",
+          "source": "inventory.py:Inventory.reserve",
+          "lesson": "list.index로 찾은 첫 번째 값의 위치는 0입니다. 사용자에게 첫 순번을 1번으로 표시하기 위해 1을 더합니다.",
+          "read": [
+            "Python 리스트 연산",
+            "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists"
+          ],
+          "check": [
+            "리스트의 첫 요소 위치는?",
+            "0",
+            "1",
+            "2"
+          ],
+          "retry": [
+            "리스트의 두 번째 요소 위치에 1을 더하면?",
+            "2",
+            "1",
+            "3"
+          ]
+        },
+        {
+          "name": "재신청 처리",
+          "source": "inventory.py:Inventory.reserve",
+          "lesson": "이미 대기열에 들어 있는 회원은 append를 건너뜁니다. 앞 사람과 뒷 사람의 순서와 같은 회원의 번호가 유지됩니다.",
+          "read": [
+            "Python in 연산자",
+            "https://docs.python.org/3/reference/expressions.html#membership-test-operations"
+          ],
+          "check": [
+            "대기열 [M-01, M-02]에 M-02가 다시 신청하면?",
+            "2번을 받고 대기열은 두 명이다",
+            "3번을 받고 대기열은 세 명이다",
+            "1번을 받고 앞 순서로 옮겨진다"
+          ],
+          "retry": [
+            "대기열 [M-02]에 새 회원 M-01이 신청하면?",
+            "2번을 받고 대기열에 추가된다",
+            "1번을 받고 앞에 추가된다",
+            "순번을 지정하지 않는다"
+          ]
+        }
+      ]
+    }
+  ]
+}

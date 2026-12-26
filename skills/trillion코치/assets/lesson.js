@@ -65,7 +65,7 @@ let progress=tracks.map(blank), saved=true;
 function persist() {
   try { localStorage.setItem(key,JSON.stringify(progress)); }
   catch { saved=false; }
-  $('footer').innerHTML=icon(saved?'lock':'info',14)+(saved?'학습 기록은 이 브라우저에 저장됩니다.':'브라우저가 저장을 차단했습니다. 닫기 전에 코칭 기록을 복사하세요.');
+  $('footer').innerHTML=icon(saved?'lock':'info',14)+(saved?'기록은 이 브라우저에 남습니다.':'기록을 저장할 수 없습니다. 닫기 전에 복사하세요.');
 }
 try {
   const existing=JSON.parse(localStorage.getItem(key));
@@ -76,12 +76,12 @@ function structure() {
   const n=map[node];
   const selector=data.system?'<div class="selector">'+btn('scope:0','시스템 전체','',map===data.system)+btn('scope:1','구현 단계','',map===data.map)+'</div>':'<h3>전체 흐름</h3>';
   return `<section class="panel board">
-    <div class="row">${selector}<span class="subtle">단계를 선택해 담당 코드와 분기 조건을 확인하세요.</span></div>
+    <div class="row">${selector}<span class="subtle">단계를 누르면 코드가 열립니다.</span></div>
     <div class="nodes">${map.map((m,i)=>`<div class="node">
       ${btn('node:'+i,`<span class="num">${pad(i+1)}</span><span class="glyph">${icon(m.icon,24)}</span>${esc(m.title)}<code>${esc(m.unit)}</code>`,'',i===node)}
       ${m.branch?'<span class="branch">'+esc(m.branch)+'</span>':''}</div>`).join('')}</div></section>
     <section class="panel split"><div class="explanation">
-    <div class="eyebrow">STEP ${pad(node+1)} / ${pad(map.length)}</div>
+    <div class="eyebrow">${node+1} / ${map.length}</div>
     <h2>${esc(n.title)}<code>${esc(n.unit)}</code></h2><p>${esc(n.detail)}</p>
     <div class="row">${btn('node:'+(node-1),icon('left')+'이전','plain',undefined,!node)}
     ${node<map.length-1?btn('node:'+(node+1),'다음 단계'+icon('right')):map===data.system?btn('scope:1','구현 단계'+icon('right')):btn(data.atlas?'walk:'+routes[0].flow:'tab:2','실행 따라가기'+icon('right'))}</div>
@@ -89,9 +89,9 @@ function structure() {
     <div class="aside">${icon('info')}<span>${esc(data.context)}</span></div>`;
 }
 function timeline() {
-  if (!changes.length) return '<p class="panel">이 범위에서 확인한 커밋이 없습니다. 현재 코드와 실행 경로를 살펴보세요.</p>';
+  if (!changes.length) return '<p class="panel">이 범위에 커밋이 없습니다.</p>';
   const c=changes[change];
-  const kinds={record:'기록에 명시',change:'코드 변경',inference:'설계 의도 추정'};
+  const kinds={record:'커밋에 명시',change:'코드 변경',inference:'추정'};
   const prior=changes[change-1];
   const sha=c.rev.slice(0,8);
   return `<div class="layout"><div class="list">${changes.map((x,i)=>
@@ -100,22 +100,22 @@ function timeline() {
     <span class="stamp">${esc(c.date)} ${meta.github && c.code.rev?link(meta.github+'/commit/'+c.rev,sha):sha+' · 로컬 Git'}</span></div>
     <h2>${esc(c.title)}</h2><p>${esc(c.why)}</p><div class="notice mono">${icon('git')} ${esc(c.subject)}</div>
     ${editor(c.code)}
-    ${prior?`<details><summary>이전 단계와 비교 · ${esc(prior.title)}</summary>${editor(prior.code)}</details>`:''}
+    ${prior?`<details><summary>이전 커밋 · ${esc(prior.title)}</summary>${editor(prior.code)}</details>`:''}
     <div class="row">${btn('change:'+(change-1),icon('left')+'이전 변경','',undefined,!change)}
     ${change<changes.length-1?btn('change:'+(change+1),'다음 변경'+icon('right')):btn('tab:2','실행 추적'+icon('right'),'primary')}</div></section></div>`;
 }
 function trace() {
   const f=flows[flow], s=f.steps[step];
   return `<div class="chips">${flows.map((x,i)=>btn('flow:'+i,esc(x.name),'',i===flow)).join('')}</div>
-    <section class="flowTop"><span class="pill ${f.test?'green':'gold'}">${f.test?'테스트에서 관찰':'코드 기반 예상'}</span>
+    <section class="flowTop"><span class="pill ${f.test?'green':'gold'}">${f.test?'테스트 실행':'코드에서 추적'}</span>
     <p>${esc(f.setup)}</p>${f.test?'<div class="mono">'+esc(f.test)+'</div>':''}</section>
     <div class="layout"><div class="list steps">${f.steps.map((x,i)=>btn('step:'+i,
       '<span class="point">'+pad(i+1)+'</span>'+esc(x.title),'',i===step)).join('')}</div>
-    <section class="panel detail"><div class="row"><h2>${esc(s.title)}</h2><span class="subtle">${step+1} / ${f.steps.length}${s.event?' · 실행 순번 '+Number(s.event):''}</span></div>
+    <section class="panel detail"><div class="row"><h2>${esc(s.title)}</h2><span class="subtle">${step+1} / ${f.steps.length}${s.event?' · 실행 순서 '+Number(s.event):''}</span></div>
     <div class="io"><div><small>입력과 상태</small><strong>${esc(s.input)}</strong></div>${icon('right',22)}
     <div><small>결과</small><strong>${esc(s.output)}</strong></div></div>
     <p>${esc(s.detail)}</p>${editor(s.code,!!s.event)}
-    ${s.event?'<small>강조한 행은 테스트에서 실행됐습니다. 값은 테스트 입력과 검증 조건, 코드에서 읽었습니다.</small>':''}
+    ${s.event?'<small>강조한 줄은 테스트에서 실행됐습니다.</small>':''}
     <div class="row">${btn('step:'+(step-1),icon('left')+'이전','',undefined,!step)}
     ${step<f.steps.length-1?btn('step:'+(step+1),'다음 단계'+icon('right'),'primary'):
       btn('tab:3','이해 점검'+icon('right'),'primary')}</div></section></div>`;
@@ -139,46 +139,49 @@ function options(q) {
   }
   return list.map((k,i)=>btn('answer:'+k,'<span class="point">'+String.fromCharCode(65+i)+'</span>'+esc(q[k]),'option')).join('');
 }
-function feedback(st,t) {
+function feedback(st) {
   if (!st.log.length) return '';
   const a=st.log[st.log.length-1];
-  const name=esc(t.levels[a.pos].name);
-  if (a.ok) return '<div class="notice">'+icon('check')+' '+name+' 문제를 맞혔습니다. '+(st.mode==='done'?'이번에는 판단 근거를 직접 설명해 보세요.':'이제 그 위 단계로 돌아갑니다.')+'</div>';
-  const prefix = a.choice?'선택한 답을 다시 살펴볼게요. ':'모르는 지점을 표시했습니다. ';
-  return '<div class="notice">'+prefix+(st.mode==='check'?'먼저 선행 개념을 확인합니다.':(a.mode==='retry'?'코드와 조건을 다시 대조해 보세요.':'여기서부터 시작합니다.'))+'</div>';
+  if (a.ok) {
+    const message = st.mode==='done' ? '맞았습니다. 이유를 적어 보세요.' : '맞았습니다.';
+    return '<div class="notice">'+icon('check')+' '+message+'</div>';
+  }
+  const message = st.mode==='check' ? '기초 문제부터 풀어 봅니다.'
+    : a.mode==='retry' ? '어느 조건에서 답이 달라지는지 보세요.' : '아래 코드와 풀이를 보세요.';
+  return '<div class="notice">'+message+'</div>';
 }
 function reading(l) {
   return `<p>${esc(l.lesson)}</p>${editor(l.code)}<span>더 읽기 · ${link(l.read[1],l.read[0])}</span>`;
 }
 function quiz() {
   const t=tracks[track], st=progress[track], l=t.levels[st.pos];
-  const status={check:'진단 중',learn:'개념 학습',retry:'다시 적용',done:'설명 연습'};
+  const status={check:'문제',learn:'풀이',retry:'다시 풀기',done:'내 설명'};
   const items=tracks.map((x,i)=>btn('track:'+i,`<small>${pad(i+1)} · ${progress[i].log.length?status[progress[i].mode]:'시작 전'}</small>${esc(x.name)}`,'',i===track)).join('');
   let body;
   if (st.mode==='done') {
-    body=`${feedback(st,t)}<h2>${esc(t.explain)}</h2><label for="draft">내 설명과 남은 질문</label>
-      <textarea id="draft" placeholder="어떤 조건이 달라지고, 어디에서 결과가 갈릴까요?">${esc(st.draft)}</textarea>
-      <small>직접 쓴 설명은 코칭 기록에 포함됩니다. 대화에 붙여 넣으면 근거를 함께 검토할 수 있어요.</small>
-      <details><summary>해설과 근거 확인</summary>${reading(l)}</details>
-      <div class="row">${btn('notes','코칭 기록 보기')}${track<tracks.length-1?btn('track:'+(track+1),'다음 주제'+icon('right'),'primary'):''}</div>`;
+    body=`${feedback(st)}<h2>${esc(t.explain)}</h2><label for="draft">내 설명과 남은 질문</label>
+      <textarea id="draft" placeholder="어느 줄에서 결과가 달라졌나요?">${esc(st.draft)}</textarea>
+      <small>이 설명은 학습 기록에 저장됩니다.</small>
+      <details><summary>풀이와 코드</summary>${reading(l)}</details>
+      <div class="row">${btn('notes','학습 기록 보기')}${track<tracks.length-1?btn('track:'+(track+1),'다음 주제'+icon('right'),'primary'):''}</div>`;
   } else if (st.mode==='learn') {
     const latest=st.log.filter(a=>a.pos===st.pos).at(-1);
     const q=l[latest.mode];
-    body=`${feedback(st,t)}<h2>${esc(l.name)}</h2>
+    body=`${feedback(st)}<h2>${esc(l.name)}</h2>
       <div class="notice">${esc(q[0])}<br>${latest.choice?'내 답 · '+esc(q[latest.choice])+'<br>':''}<strong>정답 · ${esc(q[1])}</strong></div>
-      ${reading(l)}${btn('retry','다른 입력으로 다시 풀기'+icon('right'),'primary')}`;
+      ${reading(l)}${btn('retry','비슷한 문제 풀기'+icon('right'),'primary')}`;
   } else {
     const q=l[st.mode];
-    body=`${st.mode==='check'?feedback(st,t):''}<h2 class="question">${esc(q[0])}</h2>
-      ${options(q)}${btn('answer:0','잘 모르겠어요 · 개념 확인','plain')}
-      <small>${st.mode==='check'?'응용부터 시작합니다. 막히면 한 단계씩 내려가서 어디부터 배울지 찾습니다.':'앞에서 확인한 원리를 새 조건에 적용해 보세요.'}</small>`;
+    body=`${st.mode==='check'?feedback(st):''}<h2 class="question">${esc(q[0])}</h2>
+      ${options(q)}${btn('answer:0','모르겠음','plain')}
+      ${st.mode==='check'?'<small>막히면 기초 문제로 돌아갈 수 있습니다.</small>':''}`;
   }
   return `<div class="layout"><div class="list">${items}</div><section class="panel detail">
-    <div class="row"><span class="pill blue">${status[st.mode]} · ${esc(l.name)}</span><small>개념 단계 ${st.pos+1} / ${t.levels.length}</small></div>
+    <div class="row"><span class="pill blue">${status[st.mode]} · ${esc(l.name)}</span><small>단계 ${st.pos+1} / ${t.levels.length}</small></div>
     ${body}${st.log.length?'<div>'+btn('reset','이 주제 다시 시작','plain')+'</div>':''}</section></div>`;
 }
 function journal() {
-  let text='trillion코치로 이어서 코칭해 줘.\n'+meta.repo+' · '+(meta.head||'작업 트리').slice(0,8)+' · '+data.title+'\n';
+  let text='이 기록에서 이어서 코드 설명을 도와줘.\n'+meta.repo+' · '+(meta.head||'작업 트리').slice(0,8)+' · '+data.title+'\n';
   let html='<div class="row"><h2 id="journalTitle">학습 기록</h2>'+btn('close',icon('close')+'닫기','plain')+'</div>';
   tracks.forEach((t,i)=>{
     const st=progress[i], gaps=new Set(st.log.filter(a=>!a.ok).map(a=>a.pos));
@@ -198,8 +201,8 @@ function journal() {
     if (st.mode==='done') text+='설명할 문제 · '+t.explain+'\n내 설명 · '+(st.draft||'아직 작성 전')+'\n';
     else text+='다음 개념 · '+t.levels[st.pos].name+'\n';
   });
-  text+='\n내가 설명한 근거를 확인하고, 첫 공백부터 한 문제씩 진행해 줘.';
-  $('#journal').innerHTML=html+'<textarea aria-label="대화에 전달할 기록" readonly>'+esc(text)+'</textarea><div class="tools">'+btn('copy','코칭 기록 복사','primary')+'<small>원하는 대화에 직접 붙여 넣으세요.</small></div>';
+  text+='\n내가 헷갈린 부분부터 한 문제씩 봐줘.';
+  $('#journal').innerHTML=html+'<textarea aria-label="대화에 전달할 기록" readonly>'+esc(text)+'</textarea><div class="tools">'+btn('copy','학습 기록 복사','primary')+'<small>복사한 기록을 대화에 붙여 넣을 수 있습니다.</small></div>';
   $('#journal').showModal();
 }
 function draw() {
@@ -232,13 +235,13 @@ document.addEventListener('click',async e=>{
     case 'answer':answer(i);break;
     case 'retry':progress[track].mode='retry';persist();break;
     case 'reset':
-      if(!confirm('이 주제의 답변과 작성한 설명을 지우고 다시 시작할까요?')) return;
+      if(!confirm('이 주제의 답과 메모를 지울까요?')) return;
       progress[track]=blank(tracks[track]);persist();break;
     case 'notes':journal();return;
     case 'close':$('#journal').close();return;
     case 'copy':
       try {await navigator.clipboard.writeText($('#journal textarea').value);target.textContent='복사 완료';}
-      catch {$('#journal textarea').select();target.textContent='선택됨 · 직접 복사하세요';}
+      catch {$('#journal textarea').select();target.textContent='선택됨 · 복사해 주세요';}
       return;
   }
   draw();
@@ -266,6 +269,6 @@ document.title=data.title+' · trillion코치';
 $('#repo').innerHTML=icon('git')+'<span>'+esc(meta.repo)+' / '+esc(meta.branch||'HEAD')+'</span><code>'+meta.head.slice(0,8)+'</code>';
 $('#notes').dataset.do='notes';
 $('#notes').innerHTML=icon('book',18)+'학습 기록';
-$('#intro').innerHTML=`<div><div class="eyebrow">${esc(meta.repo)} · ${data.atlas?"SYSTEM MAP":"CODE WALKTHROUGH"}</div><h1>${esc(data.title)}</h1><p>${esc(data.summary)}</p></div>
-  ${data.atlas?btn('walk:'+routes[0].flow,esc(routes[0].name)+' 따라가기'+icon('right'),'primary'):btn('tab:3','이해 점검 시작'+icon('right'),'primary')}`;
+$('#intro').innerHTML=`<div><h1>${esc(data.title)}</h1><p>${esc(data.summary)}</p></div>
+  ${data.atlas?btn('walk:'+routes[0].flow,esc(routes[0].name)+' 따라가기'+icon('right'),'primary'):btn('tab:3','문제 풀기'+icon('right'),'primary')}`;
 draw();

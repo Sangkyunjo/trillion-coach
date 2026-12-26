@@ -24,11 +24,16 @@ python3 -B -m unittest discover -s examples/library-checkout
 
 [공개 구조 지도](https://sangkyunjo.github.io/trillion-coach/#architecture)와 [데이터 흐름](https://sangkyunjo.github.io/trillion-coach/#data-flow)을 브라우저에서 바로 체험할 수 있습니다. 대출·대기·미등록 세 경로의 실행 순서를 확인할 수 있습니다. 테스트는 `checkout()`과 출력 함수를 호출합니다. 터미널 인자 처리는 구조 지도에서 코드로 확인합니다.
 
-오프라인에서는 저장소의 [walkthrough/index.html](walkthrough/index.html)을 브라우저에서 엽니다. 같은 버전을 다시 만들려면 [수업 JSON](walkthrough/lesson.json)과 같은 폴더에 있는 실행 기록을 사용합니다.
+샘플이나 스킬 코드가 `main`에 반영되면 GitHub Actions가 테스트를 돌리고 새 실행 기록으로 지도를 만들어 배포합니다. 테스트와 빌드가 성공하면 공개 페이지가 바뀝니다. [배포 기록](https://github.com/Sangkyunjo/trillion-coach/actions/workflows/demo-pages.yml)
+
+## 로컬에서 지도 만들기
+
+저장소 루트에서 실행합니다. 마지막 명령이 출력한 `index.html`을 브라우저에서 엽니다.
 
 ```sh
 output_dir=$(mktemp -d)
-python3 -IB skills/trillion코치/scripts/coach.py build \
-  examples/library-checkout/walkthrough/lesson.json \
-  --out "$output_dir/index.html"
+python3 -B -m unittest discover -s examples/library-checkout
+python3 -IB examples/library-checkout/build_walkthrough.py --out "$output_dir"
 ```
+
+[해설 원본](walkthrough/lesson-template.json)은 함수 이름으로 코드를 가리킵니다. 함수 이름이나 예제의 동작을 바꾸면 해당 해설과 테스트를 함께 갱신합니다.

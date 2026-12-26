@@ -48,7 +48,7 @@ document.addEventListener('focusout',clearLinks);
 function atlasMap(){
   const modes=['자료별 경로',atlas.systemLabel||'수집과 조회',atlas.mapLabel||'대표 구현','역할별 구조'];
   const order=atlas.layers?[3,0,1,2]:[0,1,2];
-  const caption=overviewMode===3?'항목을 눌러 실제 연결과 근거 코드를 확인하세요.':overviewMode?'큰 흐름부터 단계별 구현까지 따라가 보세요.':atlas.caption;
+  const caption=overviewMode===3?'항목을 누르면 연결과 코드가 열립니다.':overviewMode?'단계를 눌러 코드를 봅니다.':atlas.caption;
   const switcher='<div class="atlas-switch row"><div class="selector">'+order.map(i=>btn('overview:'+i,esc(modes[i]),'',i===overviewMode)).join('')+'</div>'+
     '<small>'+esc(caption)+'</small></div>';
   if (overviewMode===3) return switcher+layerMap();
@@ -98,7 +98,7 @@ function menuView(){
   const m=screens[menuIndex], owner=byId(m.owner);
   return `<div class="layout"><div class="catalog">${screens.map((s,i)=>btn('menu:'+i,
     '<span>'+esc(s.title)+'</span><code>'+esc(s.owner)+'</code>','',menuIndex===i)).join('')}</div>
-    <section class="panel detail"><span class="eyebrow">화면에서 거꾸로 찾기</span><h2>${esc(m.title)}</h2>
+    <section class="panel detail"><span class="eyebrow">이 화면을 제공하는 곳</span><h2>${esc(m.title)}</h2>
     <div class="io"><div><small>포털 경로</small><strong>${esc(m.path)}</strong></div>${icon('right')}
     <div><small>담당 백엔드</small><strong>${esc(m.owner)}</strong></div>${icon('right')}
     <div><small>담당 화면</small><strong>${esc(m.dest)}</strong></div></div>
