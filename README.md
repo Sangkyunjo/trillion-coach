@@ -10,7 +10,7 @@ Git 이력, 현재 코드, 테스트를 함께 읽고 프로젝트를 이해하�
 
 작은 Python 도서관에서 회원 `M-01`이 재고가 0권인 `B-02`를 신청합니다. trillion코치는 **어느 코드가 재고를 확인하는지, 왜 대기열로 가는지, 화면에 어떤 결과가 나오는지** 한 요청을 따라 보여 줍니다.
 
-[샘플 코드와 실행 방법](examples/library-checkout/README.md) · [인터랙티브 지도 HTML](examples/library-checkout/walkthrough/index.html)
+**[구조 지도 체험](https://sangkyunjo.github.io/trillion-coach/#architecture) · [데이터 흐름 체험](https://sangkyunjo.github.io/trillion-coach/#data-flow)** · [샘플 코드와 실행 방법](examples/library-checkout/README.md)
 
 ### 구조 지도
 
@@ -30,7 +30,7 @@ Git 이력, 현재 코드, 테스트를 함께 읽고 프로젝트를 이해하�
 
 ![재고 0권인 도서의 실행 추적. copies == 0 조건에서 reserve를 호출하는 줄이 강조되어 있다.](examples/library-checkout/walkthrough/data-flow.png)
 
-HTML에는 변경 이력과 간단한 이해 점검도 들어 있습니다. 저장소를 복제한 뒤 HTML 파일을 브라우저에서 열 수 있습니다. [대기 기능을 추가한 커밋](https://github.com/Sangkyunjo/trillion-coach/commit/d5433c6c1f0183856c0bb550bcb111a7ae13b283)
+체험 페이지에서 변경 이력과 이해 점검도 열 수 있습니다. [대기 기능을 추가한 커밋](https://github.com/Sangkyunjo/trillion-coach/commit/d5433c6c1f0183856c0bb550bcb111a7ae13b283)
 
 ## 설치
 

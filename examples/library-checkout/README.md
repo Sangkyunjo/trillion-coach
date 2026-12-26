@@ -22,9 +22,9 @@ python3 -B -m unittest discover -s examples/library-checkout
 
 ## 구조 지도와 실행 추적
 
-저장소를 복제한 뒤 [walkthrough/index.html](walkthrough/index.html)을 브라우저에서 엽니다. 대출·대기·미등록 세 경로의 실행 순서를 확인할 수 있습니다. 테스트는 `checkout()`과 출력 함수를 호출합니다. 터미널 인자 처리는 구조 지도에서 코드로 확인합니다.
+[공개 구조 지도](https://sangkyunjo.github.io/trillion-coach/#architecture)와 [데이터 흐름](https://sangkyunjo.github.io/trillion-coach/#data-flow)을 브라우저에서 바로 체험할 수 있습니다. 대출·대기·미등록 세 경로의 실행 순서를 확인할 수 있습니다. 테스트는 `checkout()`과 출력 함수를 호출합니다. 터미널 인자 처리는 구조 지도에서 코드로 확인합니다.
 
-이 버전의 HTML을 다시 만들려면 [수업 JSON](walkthrough/lesson.json)과 같은 폴더에 있는 실행 기록을 사용합니다.
+오프라인에서는 저장소의 [walkthrough/index.html](walkthrough/index.html)을 브라우저에서 엽니다. 같은 버전을 다시 만들려면 [수업 JSON](walkthrough/lesson.json)과 같은 폴더에 있는 실행 기록을 사용합니다.
 
 ```sh
 output_dir=$(mktemp -d)
