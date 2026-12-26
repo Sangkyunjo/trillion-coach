@@ -8,8 +8,8 @@ from inventory import Inventory
 def show(decision: Decision) -> str:
     if decision.status == "borrowed":
         return f"{decision.book_id} 대출 완료"
-    if decision.status == "unavailable":
-        return f"{decision.book_id} 대출 가능한 책 없음"
+    if decision.status == "waitlisted":
+        return f"{decision.book_id} 대기 {decision.position}번"
     return f"{decision.book_id} 등록된 책 없음"
 
 
