@@ -1,0 +1,4 @@
+interface:
+  display_name: "trillion코치"
+  short_description: "Git 변경 이유와 실행 흐름을 추적하고 퀴즈로 빈틈부터 배우기"
+  default_prompt: "$trillion코치 이 프로젝트가 왜 이렇게 바뀌었는지 보여 주고 실행 흐름과 핵심 개념을 한 문제씩 짚어 줘."
